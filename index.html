@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dana Dapur — DSN. Sinargalih RT.02/RW.07</title>
+<style>
+* { box-sizing: border-box; }
+body { margin:0; font-family: Arial, Helvetica, sans-serif; background:#eef2f7; color:#1c2733; font-size:15px; }
+#jsfail { display:block; background:#c62828; color:#fff; padding:12px 14px; font-weight:bold; text-align:center; }
+header { background:#2f5597; color:#fff; padding:14px 14px 10px; }
+header h1 { margin:0; font-size:20px; }
+header p { margin:3px 0 0; font-size:13px; opacity:.9; }
+.wrap { max-width:980px; margin:0 auto; padding:10px; }
+.card { background:#fff; border-radius:10px; padding:12px; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.card h2 { margin:0 0 8px; font-size:16px; color:#2f5597; }
+label { font-size:13px; font-weight:bold; display:block; margin:8px 0 4px; }
+select, input[type=text], input[type=number], textarea { width:100%; padding:10px; border:1px solid #b9c6d4; border-radius:8px; font-size:15px; background:#fff; }
+textarea { min-height:110px; font-family: monospace; font-size:12px; }
+button { border:0; border-radius:8px; padding:11px 14px; font-size:15px; font-weight:bold; cursor:pointer; background:#2f5597; color:#fff; }
+button:active { opacity:.8; }
+button:disabled { opacity:.5; }
+.btn-abu { background:#607d8b; }
+.btn-hijau { background:#2e7d32; }
+.btn-merah { background:#c62828; }
+.btn-kecil { padding:7px 10px; font-size:13px; }
+.row { overflow:hidden; }
+.col { float:left; width:50%; padding-right:5px; }
+.col:last-child { padding-right:0; padding-left:5px; }
+.rekap { overflow:hidden; }
+.rek { float:left; width:50%; padding:4px; }
+.rek .kotak { border-radius:10px; padding:10px; color:#fff; min-height:74px; }
+.rek .angka { font-size:19px; font-weight:bold; margin-top:4px; }
+.rek .lbl { font-size:12px; opacity:.92; }
+.chips { margin:6px 0; }
+.chip { display:inline-block; background:#e3ecf7; color:#2f5597; border:1px solid #b9cddf; border-radius:16px; padding:8px 12px; margin:0 5px 7px 0; font-weight:bold; font-size:14px; cursor:pointer; }
+.chip.aktif { background:#2f5597; color:#fff; }
+.chip.nominal { background:#e8f5e9; color:#2e7d32; border-color:#bfe3c2; }
+.tglgrid { max-height:168px; overflow-y:auto; border:1px solid #dbe4ee; border-radius:8px; padding:7px 4px 0 7px; }
+.toggle { overflow:hidden; margin-bottom:10px; }
+.toggle button { float:left; width:50%; background:#cfd9e4; color:#33475c; border-radius:0; }
+.toggle button:first-child { border-radius:8px 0 0 8px; }
+.toggle button:last-child { border-radius:0 8px 8px 0; }
+.toggle button.aktif { background:#2f5597; color:#fff; }
+.warga-card { border:1px solid #dbe4ee; border-radius:10px; padding:10px; margin-bottom:8px; }
+.warga-card .nm { font-weight:bold; font-size:16px; }
+.badge { display:inline-block; border-radius:10px; padding:2px 9px; font-size:12px; font-weight:bold; color:#fff; }
+.b-ok { background:#2e7d32; } .b-bad { background:#c62828; } .b-kurang { background:#ef6c00; } .b-lebih { background:#1565c0; } .b-nol { background:#78909c; }
+.tblwrap { overflow-x:auto; border:1px solid #dbe4ee; border-radius:8px; }
+table { border-collapse:collapse; font-size:12px; white-space:nowrap; }
+th, td { border:1px solid #d3dde8; padding:5px 6px; text-align:right; }
+th { background:#2f5597; color:#fff; text-align:center; }
+td.nama, th.nama { text-align:left; }
+.stick1 { position:sticky; left:0; background:#fff; z-index:2; }
+.stick2 { position:sticky; left:34px; background:#fff; z-index:2; }
+th.stick1, th.stick2 { background:#2f5597; }
+td.sel { cursor:pointer; }
+td.sel:hover { background:#fff8e1; }
+tr.bad td { background:#ffebee; }
+tr.bad td.stick1, tr.bad td.stick2 { background:#ffebee; }
+.note { background:#fff8e1; border:1px solid #ffe082; border-radius:8px; padding:9px 11px; font-size:13px; margin-bottom:10px; }
+.small { font-size:12px; color:#5a6b7d; }
+.statusbar { font-size:13px; margin-top:6px; min-height:18px; }
+.listwarga { border-top:1px solid #e3eaf2; }
+.listwarga .item { overflow:hidden; padding:8px 2px; border-bottom:1px solid #e3eaf2; }
+.listwarga .item .nm { float:left; }
+.listwarga .item .act { float:right; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<div id="jsfail">PERINGATAN: JavaScript tidak berjalan di penampil ini, jadi aplikasi tidak bisa dipakai. Buka file ini memakai Chrome (dari aplikasi File/Files), bukan dari preview chat atau penampil HTML sederhana. Jika pesan ini tetap muncul di Chrome, kirim tangkapan layarnya.</div>
+
+<header>
+  <h1>💰 Dana Dapur</h1>
+  <p>DSN. SINARGALIH &bull; RT.02 / RW.07 — Pendataan Uang Warga</p>
+</header>
+
+<div class="wrap">
+
+  <div class="note" id="noteContoh"></div>
+
+  <div class="card">
+    <h2>📅 Bulan Aktif &amp; Target</h2>
+    <div class="row">
+      <div class="col">
+        <label for="selBulan">Bulan</label>
+        <select id="selBulan"></select>
+      </div>
+      <div class="col">
+        <label for="selTahun">Tahun</label>
+        <select id="selTahun"></select>
+      </div>
+    </div>
+    <label for="inpTarget">Target bulanan per warga (Rp)</label>
+    <input type="number" id="inpTarget" inputmode="numeric">
+    <div style="margin-top:8px;">
+      <button type="button" class="btn-kecil" id="btnTargetSimpan">Simpan Target</button>
+      <button type="button" class="btn-kecil btn-abu" id="btnTargetHari">Target = 1.000 × hari bulan ini</button>
+    </div>
+    <div class="statusbar" id="statusSimpan"></div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Rekap Bulan Ini</h2>
+    <div class="rekap">
+      <div class="rek"><div class="kotak" style="background:#2e7d32;"><div class="lbl">Total Dana Masuk</div><div class="angka" id="rekTotal">Rp 0</div></div></div>
+      <div class="rek"><div class="kotak" style="background:#1565c0;"><div class="lbl">Warga Sudah Setor</div><div class="angka" id="rekSetor">0 / 0</div></div></div>
+      <div class="rek"><div class="kotak" style="background:#ef6c00;"><div class="lbl">Total Kurang Uang</div><div class="angka" id="rekKurang">Rp 0</div></div></div>
+      <div class="rek"><div class="kotak" style="background:#6a1b9a;"><div class="lbl">Total Lebih Uang</div><div class="angka" id="rekLebih">Rp 0</div></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="panelInput">
+    <h2>✍️ Input Setoran (Alur Petugas)</h2>
+    <label>1) Pilih tanggal</label>
+    <div class="tglgrid" id="gridTanggal"></div>
+    <label for="selWarga">2) Pilih warga</label>
+    <select id="selWarga"></select>
+    <label>3) Ketuk nominal cepat, atau ketik manual</label>
+    <div class="chips" id="chipNominal"></div>
+    <input type="number" id="inpNominal" inputmode="numeric" placeholder="Nominal manual (mis. 2500) — kosongkan lalu simpan untuk menghapus setoran tanggal ini">
+    <label for="inpKet">Keterangan warga (opsional, tersimpan per bulan)</label>
+    <input type="text" id="inpKet" placeholder="Catatan untuk warga terpilih">
+    <div style="margin-top:10px;">
+      <button type="button" id="btnSimpan" style="width:100%;">💾 Simpan Setoran</button>
+    </div>
+    <div class="statusbar" id="statusInput"></div>
+  </div>
+
+  <div class="toggle">
+    <button type="button" id="tabKartu" class="aktif">🗂️ Tampilan Kartu</button>
+    <button type="button" id="tabMatriks">📋 Tampilan Matriks</button>
+  </div>
+
+  <div id="viewKartu"></div>
+
+  <div class="card hidden" id="viewMatriksCard">
+    <h2>📋 Matriks Bulan Ini</h2>
+    <p class="small">Ketuk sel tanggal untuk mengisi/mengubah setoran warga pada tanggal itu. Kolom Check adalah hitung ulang otomatis; bila berbeda dari Jumlah, status menjadi Tidak Sesuai (baris merah).</p>
+    <div class="tblwrap" id="viewMatriks"></div>
+  </div>
+
+  <div class="card">
+    <h2>👥 Data Warga (CRUD)</h2>
+    <div class="row">
+      <div class="col">
+        <label for="inpNoBaru">No.</label>
+        <input type="number" id="inpNoBaru" inputmode="numeric" placeholder="No. urut">
+      </div>
+      <div class="col">
+        <label for="inpNamaBaru">Nama warga</label>
+        <input type="text" id="inpNamaBaru" placeholder="Nama warga">
+      </div>
+    </div>
+    <div style="margin-top:8px;">
+      <button type="button" id="btnTambahWarga">➕ Tambah / Simpan Warga</button>
+      <button type="button" class="btn-abu btn-kecil hidden" id="btnBatalEdit">Batal edit</button>
+    </div>
+    <div class="statusbar" id="statusWarga"></div>
+    <div class="listwarga" id="listWarga" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>📤 Laporan &amp; Output</h2>
+    <button type="button" id="btnSalin" style="width:100%;">📋 Salin Ringkasan WhatsApp</button>
+    <label for="txtPreview">Teks Ringkasan (pratinjau — bisa disalin manual bila tombol salin terblokir)</label>
+    <textarea id="txtPreview" readonly></textarea>
+    <div style="margin-top:10px;">
+      <button type="button" class="btn-hijau" id="btnCSV">⬇️ Export ke Excel (CSV)</button>
+      <button type="button" class="btn-abu" id="btnJSON">⬇️ Backup JSON</button>
+    </div>
+    <label for="fileImport">Restore / Import dari file backup JSON</label>
+    <input type="file" id="fileImport" accept=".json,application/json">
+    <div class="statusbar" id="statusOutput"></div>
+  </div>
+
+  <p class="small">Data tersimpan di perangkat ini (localStorage, kunci danaDapurV1). Lakukan Backup JSON secara berkala. Buka file ini di Chrome agar semua fitur berjalan.</p>
+</div>
+
+<script>
+var KEY = 'danaDapurV1';
+var NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var NOMINAL_CEPAT = [1000, 2000, 3000, 5000, 10000, 20000];
+
+/* ---------- penyimpanan: localStorage + fallback memori ---------- */
+var memFallback = {};
+var storageOK = true;
+function storeSet(k, v) {
+  try { localStorage.setItem(k, v); }
+  catch (e) { storageOK = false; memFallback[k] = v; }
+}
+function storeGet(k) {
+  try { var v = localStorage.getItem(k); if (v !== null) return v; }
+  catch (e) { storageOK = false; }
+  return memFallback[k] || null;
+}
+
+/* ---------- util ---------- */
+function $(id) { return document.getElementById(id); }
+function fmt(n) {
+  n = Math.round(Number(n) || 0);
+  var s = String(Math.abs(n)), out = '';
+  while (s.length > 3) { out = '.' + s.slice(-3) + out; s = s.slice(0, -3); }
+  return (n < 0 ? '-' : '') + s + out;
+}
+function rp(n) { return 'Rp ' + fmt(n); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function kunciBulan(tahun, bulanIdx) { return tahun + '-' + ('0' + (bulanIdx + 1)).slice(-2); }
+function hariDalamBulan(tahun, bulanIdx) { return new Date(tahun, bulanIdx + 1, 0).getDate(); }
+function idBaru() {
+  return 'w' + String(new Date().getTime()) + String(Math.floor(Math.random() * 100000));
+}
+
+/* ---------- data contoh dari foto (baris 1-11 terbaca penuh & terverifikasi dari kolom Jumlah foto) ---------- */
+function full3000() { var o = {}, i; for (i = 1; i <= 31; i++) o[i] = 3000; return o; }
+function buatContoh() {
+  var warga = [], i;
+  var namaFoto = ['person51','person52','person53','person54','person55','person56','person57','person58','person59','person60','person61','person62','person63','person64','person65','person66'];
+  for (i = 0; i < namaFoto.length; i++) warga.push({ id: 'contoh' + (i + 1), no: i + 1, nama: namaFoto[i] });
+  warga.push({ id: 'contoh17', no: 17, nama: '' });
+  warga.push({ id: 'contoh18', no: 18, nama: '' });
+  var d = {};
+  d['contoh1'] = {};
+  d['contoh2'] = { 19: 2500 };
+  d['contoh3'] = { 1:4000, 2:2000, 3:5000, 4:3000, 5:2000, 6:5000, 7:4000, 8:5000, 9:5000, 10:5000, 11:5000, 12:5000, 13:5000, 14:5000, 15:5000, 16:5000, 17:3000, 18:5000, 19:2000, 20:5000, 21:3000, 22:5000, 23:5000, 24:2000, 25:5000, 26:4000, 27:2000, 28:3000, 29:5000 };
+  d['contoh4'] = full3000();
+  d['contoh5'] = full3000();
+  d['contoh6'] = { 1:2000, 2:3000, 3:3000, 4:2000, 5:2000, 6:3000, 7:2000, 8:3000, 9:2000, 10:2000, 11:2000, 12:2000, 13:3000, 14:2000, 15:2000, 16:5000, 17:2000, 18:3000, 20:5000, 21:3000, 22:2000, 23:3000, 24:2000, 25:3000, 26:2000, 27:2000, 29:2000, 30:3000 };
+  d['contoh7'] = { 1:3000, 2:2000, 3:2000, 5:2000, 6:1000, 7:2000, 8:2000, 9:2000, 12:3000, 13:5000, 14:5000, 16:5000, 18:2000, 19:2000, 20:5000, 22:2000, 23:1000, 24:2000, 26:2000, 27:5000, 29:2000, 30:2000 };
+  d['contoh8'] = { 2:7000, 3:7000, 4:10000, 5:10000, 6:20000, 8:20000, 9:10000, 12:5000, 13:5000, 14:5000, 15:5000, 16:5000, 17:5000, 18:5000, 20:5000, 21:3500, 22:5000, 23:5000, 24:5000, 25:10000, 26:5000, 30:3000, 31:2000 };
+  d['contoh9'] = {};
+  d['contoh10'] = { 1:2000, 2:2000, 3:3000, 4:2000, 5:2000, 6:2000, 7:2000, 8:5000, 9:2000, 10:2000, 11:2000, 12:2000, 13:2000, 14:2000, 15:2000, 16:2000, 17:2000, 18:2000, 19:2000, 20:2000, 21:5000, 22:3000, 23:2000, 24:2000, 25:2000, 26:2000, 27:2000, 28:2000, 29:2000, 30:2000, 31:2000 };
+  d['contoh11'] = { 1:3000, 2:7000, 3:3000, 4:5000, 6:3000, 7:5000, 8:2000, 9:4000, 10:1000, 11:2000, 12:3000, 13:2000, 14:5000, 15:3000, 17:3000, 18:5000, 19:2000, 20:2000, 22:2000, 24:1000, 25:3000, 26:2000, 28:2000, 29:3000, 30:2000, 31:2000 };
+  var ent = {}, k;
+  for (k in d) { if (d.hasOwnProperty(k)) ent[k] = { d: d[k], ket: '', jml: null }; }
+  var now = new Date();
+  var db = { warga: warga, bulan: {}, target: 31000, aktif: kunciBulan(now.getFullYear(), now.getMonth()) };
+  db.bulan[db.aktif] = { entri: ent };
+  return db;
+}
+
+/* ---------- state ---------- */
+var DB = null;
+var uiTgl = 1;
+var uiView = 'kartu';
+var editWargaId = null;
+var sedangSimpan = false;
+
+function simpan() { storeSet(KEY, JSON.stringify(DB)); }
+function muat() {
+  var raw = storeGet(KEY);
+  if (raw) {
+    try {
+      var p = JSON.parse(raw);
+      if (p && p.warga && p.bulan) { DB = p; return; }
+    } catch (e) {}
+  }
+  DB = buatContoh();
+  simpan();
+}
+function bulanAktif() {
+  if (!DB.bulan[DB.aktif]) DB.bulan[DB.aktif] = { entri: {} };
+  return DB.bulan[DB.aktif];
+}
+function entri(wid) {
+  var b = bulanAktif();
+  if (!b.entri[wid]) b.entri[wid] = { d: {}, ket: '', jml: null };
+  return b.entri[wid];
+}
+function cariWarga(wid) {
+  var i; for (i = 0; i < DB.warga.length; i++) if (DB.warga[i].id === wid) return DB.warga[i];
+  return null;
+}
+function wargaUrut() {
+  var a = DB.warga.slice(0);
+  a.sort(function (x, y) { return (x.no - y.no) || (x.nama < y.nama ? -1 : 1); });
+  return a;
+}
+
+/* ---------- perhitungan ---------- */
+function sumHari(e) { var s = 0, t; for (t = 1; t <= 31; t++) s += Number(e.d[t] || 0); return s; }
+function hitung(wid) {
+  var e = entri(wid);
+  var check = sumHari(e);
+  var jumlah = (e.jml === null || typeof e.jml === 'undefined') ? check : Number(e.jml);
+  var kurang = 0, lebih = 0;
+  if (jumlah > 0 && jumlah < DB.target) kurang = DB.target - jumlah;
+  if (jumlah > DB.target) lebih = jumlah - DB.target;
+  return { jumlah: jumlah, check: check, kurang: kurang, lebih: lebih, status: (jumlah === check ? 'Sesuai' : 'Tidak Sesuai'), ket: e.ket || '' };
+}
+</script>
+
+<script>
+/* ---------- render ---------- */
+function labelBulan() {
+  var p = DB.aktif.split('-');
+  return NAMA_BULAN[Number(p[1]) - 1] + ' ' + p[0];
+}
+function renderRekap() {
+  var w = wargaUrut(), i, h, tot = 0, setor = 0, tk = 0, tl = 0;
+  for (i = 0; i < w.length; i++) {
+    h = hitung(w[i].id);
+    tot += h.jumlah; tk += h.kurang; tl += h.lebih;
+    if (h.jumlah > 0) setor++;
+  }
+  $('rekTotal').innerHTML = rp(tot);
+  $('rekSetor').innerHTML = setor + ' / ' + w.length + ' warga';
+  $('rekKurang').innerHTML = rp(tk);
+  $('rekLebih').innerHTML = rp(tl);
+}
+function badgeHitung(h) {
+  if (h.jumlah === 0) return '<span class="badge b-nol">Belum setor</span>';
+  if (h.kurang > 0) return '<span class="badge b-kurang">Kurang ' + fmt(h.kurang) + '</span>';
+  if (h.lebih > 0) return '<span class="badge b-lebih">Lebih ' + fmt(h.lebih) + '</span>';
+  return '<span class="badge b-ok">Pas</span>';
+}
+function renderKartu() {
+  var w = wargaUrut(), i, h, html = '';
+  for (i = 0; i < w.length; i++) {
+    h = hitung(w[i].id);
+    html += '<div class="warga-card"><div class="nm">' + w[i].no + '. ' + esc(w[i].nama || '(tanpa nama)') + '</div>'
+      + '<div style="margin:5px 0;">Jumlah: <b>' + fmt(h.jumlah) + '</b> &nbsp;' + badgeHitung(h)
+      + ' &nbsp;<span class="badge ' + (h.status === 'Sesuai' ? 'b-ok' : 'b-bad') + '">' + h.status + '</span></div>'
+      + (h.ket ? '<div class="small">Ket: ' + esc(h.ket) + '</div>' : '')
+      + '<button type="button" class="btn-kecil" onclick="pilihInput(\'' + w[i].id + '\')">✍️ Input Setoran</button></div>';
+  }
+  $('viewKartu').innerHTML = html || '<div class="card">Belum ada warga. Tambahkan lewat menu Data Warga di bawah.</div>';
+}
+function renderMatriks() {
+  var w = wargaUrut(), i, t, h, e, html = '<table><tr><th class="stick1">No.</th><th class="nama stick2">NAMA</th>';
+  for (t = 1; t <= 31; t++) html += '<th>' + t + '</th>';
+  html += '<th>Jumlah</th><th>Kurang uang</th><th>Lebih uang</th><th>Check</th><th>Status</th><th class="nama">Keterangan</th></tr>';
+  for (i = 0; i < w.length; i++) {
+    h = hitung(w[i].id); e = entri(w[i].id);
+    html += '<tr' + (h.status !== 'Sesuai' ? ' class="bad"' : '') + '><td class="stick1">' + w[i].no + '</td><td class="nama stick2">' + esc(w[i].nama) + '</td>';
+    for (t = 1; t <= 31; t++) {
+      var v = Number(e.d[t] || 0);
+      html += '<td class="sel" onclick="selMatriks(\'' + w[i].id + '\',' + t + ')">' + (v ? fmt(v) : '') + '</td>';
+    }
+    html += '<td><b>' + (h.jumlah ? fmt(h.jumlah) : '') + '</b></td>'
+      + '<td>' + (h.kurang ? fmt(h.kurang) : '') + '</td>'
+      + '<td>' + (h.lebih ? fmt(h.lebih) : '') + '</td>'
+      + '<td>' + (h.check ? fmt(h.check) : '') + '</td>'
+      + '<td>' + h.status + '</td>'
+      + '<td class="nama">' + esc(h.ket) + '</td></tr>';
+  }
+  html += '</table>';
+  $('viewMatriks').innerHTML = html;
+}
+function renderPilihWarga() {
+  var w = wargaUrut(), i, html = '';
+  for (i = 0; i < w.length; i++) html += '<option value="' + w[i].id + '">' + w[i].no + '. ' + esc(w[i].nama || '(tanpa nama)') + '</option>';
+  $('selWarga').innerHTML = html;
+}
+function renderGridTanggal() {
+  var t, html = '';
+  for (t = 1; t <= 31; t++) html += '<span class="chip' + (t === uiTgl ? ' aktif' : '') + '" onclick="pilihTanggal(' + t + ')">' + t + '</span>';
+  $('gridTanggal').innerHTML = html;
+}
+function renderChipNominal() {
+  var i, html = '';
+  for (i = 0; i < NOMINAL_CEPAT.length; i++) html += '<span class="chip nominal" onclick="pilihNominal(' + NOMINAL_CEPAT[i] + ')">' + fmt(NOMINAL_CEPAT[i]) + '</span>';
+  html += '<span class="chip nominal" style="background:#ffebee;color:#c62828;border-color:#f2b8bd;" onclick="pilihNominal(0)">Hapus (0)</span>';
+  $('chipNominal').innerHTML = html;
+}
+function renderListWarga() {
+  var w = wargaUrut(), i, html = '';
+  for (i = 0; i < w.length; i++) {
+    html += '<div class="item"><div class="nm">' + w[i].no + '. ' + esc(w[i].nama || '(tanpa nama)') + '</div>'
+      + '<div class="act"><button type="button" class="btn-kecil btn-abu" onclick="editWarga(\'' + w[i].id + '\')">Edit</button> '
+      + '<button type="button" class="btn-kecil btn-merah" onclick="hapusWarga(\'' + w[i].id + '\')">Hapus</button></div></div>';
+  }
+  $('listWarga').innerHTML = html || '<div class="small">Belum ada warga.</div>';
+}
+function teksWA() {
+  var w = wargaUrut(), i, h, tot = 0, setor = 0, tk = 0, tl = 0, lines = [];
+  for (i = 0; i < w.length; i++) { h = hitung(w[i].id); tot += h.jumlah; tk += h.kurang; tl += h.lebih; if (h.jumlah > 0) setor++; }
+  lines.push('*LAPORAN DANA DAPUR*');
+  lines.push('DSN. SINARGALIH RT.02/RW.07');
+  lines.push('Bulan: ' + labelBulan() + ' — Target/warga: ' + rp(DB.target));
+  lines.push('Total dana masuk: ' + rp(tot));
+  lines.push('Warga sudah setor: ' + setor + ' dari ' + w.length);
+  lines.push('Total kurang: ' + rp(tk) + ' — Total lebih: ' + rp(tl));
+  lines.push('');
+  for (i = 0; i < w.length; i++) {
+    h = hitung(w[i].id);
+    var s = w[i].no + '. ' + (w[i].nama || '(tanpa nama)') + ' — ' + fmt(h.jumlah);
+    if (h.kurang > 0) s += ' (kurang ' + fmt(h.kurang) + ')';
+    else if (h.lebih > 0) s += ' (lebih ' + fmt(h.lebih) + ')';
+    else if (h.jumlah > 0) s += ' (pas)';
+    else s += ' (belum setor)';
+    if (h.status !== 'Sesuai') s += ' [TIDAK SESUAI]';
+    lines.push(s);
+  }
+  return lines.join('\n');
+}
+function renderSemua() {
+  renderRekap(); renderKartu(); renderMatriks(); renderPilihWarga(); renderListWarga();
+  $('txtPreview').value = teksWA();
+  $('inpTarget').value = DB.target;
+}
+
+/* ---------- aksi input setoran ---------- */
+function pilihTanggal(t) {
+  uiTgl = t; renderGridTanggal(); isiFormDariPilihan();
+}
+function pilihNominal(v) { $('inpNominal').value = v === 0 ? '' : v; if (v === 0) $('inpNominal').setAttribute('data-hapus', '1'); else $('inpNominal').removeAttribute('data-hapus'); }
+function pilihInput(wid) {
+  $('selWarga').value = wid;
+  isiFormDariPilihan();
+  var el = $('panelInput');
+  if (el && el.scrollIntoView) el.scrollIntoView();
+}
+function selMatriks(wid, t) {
+  uiTgl = t; renderGridTanggal();
+  $('selWarga').value = wid;
+  isiFormDariPilihan();
+  var el = $('panelInput');
+  if (el && el.scrollIntoView) el.scrollIntoView();
+}
+function isiFormDariPilihan() {
+  var wid = $('selWarga').value;
+  if (!wid) return;
+  var e = entri(wid);
+  var v = Number(e.d[uiTgl] || 0);
+  $('inpNominal').value = v ? v : '';
+  $('inpNominal').removeAttribute('data-hapus');
+  $('inpKet').value = e.ket || '';
+}
+function simpanSetoran() {
+  if (sedangSimpan) return;
+  var wid = $('selWarga').value;
+  if (!wid) { $('statusInput').innerHTML = 'Pilih warga dulu.'; return; }
+  sedangSimpan = true;
+  $('btnSimpan').disabled = true;
+  var hapus = $('inpNominal').getAttribute('data-hapus') === '1';
+  var v = parseInt($('inpNominal').value, 10);
+  var e = entri(wid);
+  if (hapus || isNaN(v) || v <= 0) { delete e.d[uiTgl]; }
+  else { e.d[uiTgl] = v; }
+  e.ket = $('inpKet').value;
+  e.jml = sumHari(e);
+  simpan();
+  renderSemua();
+  var w = cariWarga(wid);
+  $('statusInput').innerHTML = '✅ Tersimpan: ' + (w ? w.no + '. ' + esc(w.nama) : '') + ', tanggal ' + uiTgl + ' = ' + (hapus || isNaN(v) || v <= 0 ? 'kosong' : rp(v)) + '.';
+  $('btnSimpan').disabled = false;
+  sedangSimpan = false;
+}
+
+/* ---------- CRUD warga ---------- */
+function simpanWarga() {
+  var no = parseInt($('inpNoBaru').value, 10);
+  var nama = $('inpNamaBaru').value.replace(/^\s+|\s+$/g, '');
+  if (isNaN(no)) { $('statusWarga').innerHTML = 'Isi No. urut warga dulu (angka).'; return; }
+  var i, lain;
+  for (i = 0; i < DB.warga.length; i++) {
+    lain = DB.warga[i];
+    if (lain.no === no && lain.id !== editWargaId) { $('statusWarga').innerHTML = 'No. ' + no + ' sudah dipakai warga lain. Pakai nomor lain.'; return; }
+  }
+  if (editWargaId) {
+    var w = cariWarga(editWargaId);
+    if (w) { w.no = no; w.nama = nama; }
+    $('statusWarga').innerHTML = '✅ Data warga diperbarui.';
+    editWargaId = null;
+    $('btnBatalEdit').className = 'btn-abu btn-kecil hidden';
+  } else {
+    DB.warga.push({ id: idBaru(), no: no, nama: nama });
+    $('statusWarga').innerHTML = '✅ Warga ditambahkan.';
+  }
+  $('inpNoBaru').value = ''; $('inpNamaBaru').value = '';
+  simpan(); renderSemua();
+}
+function editWarga(wid) {
+  var w = cariWarga(wid);
+  if (!w) return;
+  editWargaId = wid;
+  $('inpNoBaru').value = w.no;
+  $('inpNamaBaru').value = w.nama;
+  $('btnBatalEdit').className = 'btn-abu btn-kecil';
+  $('statusWarga').innerHTML = 'Mengedit warga No. ' + w.no + ' — ubah lalu tekan Tambah / Simpan Warga.';
+}
+function batalEdit() {
+  editWargaId = null;
+  $('inpNoBaru').value = ''; $('inpNamaBaru').value = '';
+  $('btnBatalEdit').className = 'btn-abu btn-kecil hidden';
+  $('statusWarga').innerHTML = '';
+}
+function hapusWarga(wid) {
+  var w = cariWarga(wid);
+  if (!w) return;
+  if (!window.confirm('Hapus warga No. ' + w.no + ' (' + (w.nama || 'tanpa nama') + ') beserta semua data setorannya di semua bulan?')) return;
+  var i, baru = [];
+  for (i = 0; i < DB.warga.length; i++) if (DB.warga[i].id !== wid) baru.push(DB.warga[i]);
+  DB.warga = baru;
+  for (var k in DB.bulan) { if (DB.bulan.hasOwnProperty(k) && DB.bulan[k].entri) delete DB.bulan[k].entri[wid]; }
+  if (editWargaId === wid) batalEdit();
+  simpan(); renderSemua();
+  $('statusWarga').innerHTML = 'Warga dihapus.';
+}
+
+/* ---------- output ---------- */
+function unduh(nama, isi, tipe) {
+  var blob = new Blob([isi], { type: tipe });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = nama;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+}
+function exportCSV() {
+  var w = wargaUrut(), i, t, h, e, baris = [];
+  var head = ['No', 'NAMA'];
+  for (t = 1; t <= 31; t++) head.push(String(t));
+  head = head.concat(['Jumlah', 'Kurang uang', 'Lebih uang', 'Check', 'Status', 'Keterangan']);
+  baris.push(head.join(','));
+  function selCSV(v) {
+    v = String(v == null ? '' : v);
+    if (v.indexOf(',') >= 0 || v.indexOf('"') >= 0 || v.indexOf('\n') >= 0) return '"' + v.replace(/"/g, '""') + '"';
+    return v;
+  }
+  for (i = 0; i < w.length; i++) {
+    h = hitung(w[i].id); e = entri(w[i].id);
+    var r = [String(w[i].no), selCSV(w[i].nama)];
+    for (t = 1; t <= 31; t++) r.push(e.d[t] ? String(e.d[t]) : '');
+    r.push(h.jumlah ? String(h.jumlah) : '');
+    r.push(h.kurang ? String(h.kurang) : '');
+    r.push(h.lebih ? String(h.lebih) : '');
+    r.push(h.check ? String(h.check) : '');
+    r.push(h.status);
+    r.push(selCSV(h.ket));
+    baris.push(r.join(','));
+  }
+  unduh('dana-dapur-' + DB.aktif + '.csv', '﻿' + baris.join('\r\n'), 'text/csv;charset=utf-8');
+  $('statusOutput').innerHTML = '✅ File CSV diunduh: dana-dapur-' + DB.aktif + '.csv';
+}
+function exportJSON() {
+  unduh('backup-dana-dapur.json', JSON.stringify(DB, null, 2), 'application/json');
+  $('statusOutput').innerHTML = '✅ File backup JSON diunduh.';
+}
+function importJSON(evt) {
+  var f = evt.target.files && evt.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var p = JSON.parse(String(reader.result));
+      if (!p || !p.warga || !p.bulan) { $('statusOutput').innerHTML = '❌ File tidak valid (bukan backup Dana Dapur).'; return; }
+      DB = p;
+      if (!DB.target) DB.target = 31000;
+      if (!DB.aktif) DB.aktif = kunciBulan(new Date().getFullYear(), new Date().getMonth());
+      simpan();
+      isiPilihanBulan();
+      renderSemua(); renderGridTanggal(); isiFormDariPilihan();
+      $('statusOutput').innerHTML = '✅ Backup berhasil di-restore.';
+    } catch (err) { $('statusOutput').innerHTML = '❌ Gagal membaca file: ' + err.message; }
+  };
+  reader.readAsText(f);
+  evt.target.value = '';
+}
+function salinTeks() {
+  var txt = teksWA();
+  $('txtPreview').value = txt;
+  function selesai() { $('statusOutput').innerHTML = '✅ Ringkasan tersalin. Tempelkan di WhatsApp.'; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(selesai, function () { salinManual(); });
+  } else { salinManual(); }
+  function salinManual() {
+    var ta = $('txtPreview');
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); selesai(); }
+    catch (e) { $('statusOutput').innerHTML = 'Salin otomatis terblokir — blok teks di kotak pratinjau lalu salin manual.'; }
+  }
+}
+
+/* ---------- inisialisasi ---------- */
+function isiPilihanBulan() {
+  var i, html = '';
+  for (i = 0; i < 12; i++) html += '<option value="' + i + '">' + NAMA_BULAN[i] + '</option>';
+  $('selBulan').innerHTML = html;
+  var now = new Date(), y0 = now.getFullYear() - 2, html2 = '';
+  for (i = y0; i <= y0 + 5; i++) html2 += '<option value="' + i + '">' + i + '</option>';
+  $('selTahun').innerHTML = html2;
+  var p = DB.aktif.split('-');
+  $('selBulan').value = String(Number(p[1]) - 1);
+  $('selTahun').value = p[0];
+}
+function gantiBulan() {
+  DB.aktif = kunciBulan(Number($('selTahun').value), Number($('selBulan').value));
+  bulanAktif();
+  simpan();
+  renderSemua(); isiFormDariPilihan();
+}
+function init() {
+  var b = $('jsfail'); if (b) b.style.display = 'none';
+  muat();
+  isiPilihanBulan();
+  renderGridTanggal();
+  renderChipNominal();
+  renderSemua();
+  var now = new Date();
+  uiTgl = now.getDate();
+  renderGridTanggal();
+  isiFormDariPilihan();
+  $('noteContoh').innerHTML = '<b>Catatan data contoh:</b> data awal mengikuti foto tabel contoh. Baris 1–11 (person51–person61) terbaca penuh dari foto. Baris 12–16 (person62–person66) hanya namanya yang diketahui dari keterangan — nominal hariannya kosong karena barisnya terpotong di foto. Baris 17–18 nama &amp; nominalnya kosong (di foto hanya disebut nomor 18 namanya kosong). Silakan edit/tambah lewat menu Data Warga.'
+    + (storageOK ? '' : '<br><b>Perhatian:</b> penyimpanan browser terblokir — data hanya tersimpan di memori dan hilang bila file ditutup. Gunakan Backup JSON.');
+  $('selBulan').onchange = gantiBulan;
+  $('selTahun').onchange = gantiBulan;
+  $('btnTargetSimpan').onclick = function () {
+    var v = parseInt($('inpTarget').value, 10);
+    if (isNaN(v) || v < 0) { $('statusSimpan').innerHTML = 'Target tidak valid.'; return; }
+    DB.target = v; simpan(); renderSemua();
+    $('statusSimpan').innerHTML = '✅ Target disimpan: ' + rp(v) + ' per warga per bulan.';
+  };
+  $('btnTargetHari').onclick = function () {
+    var p = DB.aktif.split('-');
+    DB.target = 1000 * hariDalamBulan(Number(p[0]), Number(p[1]) - 1);
+    simpan(); renderSemua();
+    $('statusSimpan').innerHTML = '✅ Target diatur: ' + rp(DB.target) + ' (1.000 × ' + hariDalamBulan(Number(p[0]), Number(p[1]) - 1) + ' hari).';
+  };
+  $('selWarga').onchange = isiFormDariPilihan;
+  $('btnSimpan').onclick = simpanSetoran;
+  $('tabKartu').onclick = function () { uiView = 'kartu'; $('tabKartu').className = 'aktif'; $('tabMatriks').className = ''; $('viewKartu').className = ''; $('viewMatriksCard').className = 'card hidden'; };
+  $('tabMatriks').onclick = function () { uiView = 'matriks'; $('tabMatriks').className = 'aktif'; $('tabKartu').className = ''; $('viewKartu').className = 'hidden'; $('viewMatriksCard').className = 'card'; renderMatriks(); };
+  $('btnTambahWarga').onclick = simpanWarga;
+  $('btnBatalEdit').onclick = batalEdit;
+  $('btnSalin').onclick = salinTeks;
+  $('btnCSV').onclick = exportCSV;
+  $('btnJSON').onclick = exportJSON;
+  $('fileImport').onchange = importJSON;
+}
+init();
+</script>
+</body>
+</html>
